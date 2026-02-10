@@ -18,6 +18,11 @@ const _schema = i.schema({
       done: i.boolean(),
       text: i.string(),
     }),
+    subtodos: i.entity({
+      createdAt: i.number(),
+      done: i.boolean(),
+      text: i.string(),
+    }),
   },
   links: {
     $usersLinkedPrimaryUser: {
@@ -31,6 +36,19 @@ const _schema = i.schema({
         on: "$users",
         has: "many",
         label: "linkedGuestUsers",
+      },
+    },
+    todoSubtodos: {
+      forward: {
+        on: "subtodos",
+        has: "one",
+        label: "todo",
+        onDelete: "cascade",
+      },
+      reverse: {
+        on: "todos",
+        has: "many",
+        label: "subtodos",
       },
     },
   },

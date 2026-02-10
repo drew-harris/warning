@@ -1,14 +1,22 @@
 import { id, type InstaQLEntity } from "@instantdb/react";
+import { useState } from "react";
 import "./index.css";
 import type { AppSchema } from "./instant.schema";
 import { db } from "./lib/db";
-import { useState } from "react";
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type RootTodo = InstaQLEntity<AppSchema, "todos", { subtodos: {} }>;
+type Subtodo = InstaQLEntity<AppSchema, "subtodos">;
 
 export function App() {
-  // Read Data
-  const { isLoading, error, data } = db.useQuery({ todos: {} });
+  const { isLoading, error, data } = db.useQuery({
+    todos: {
+      subtodos: {
+        $: {
+          limit: 4,
+        },
+      },
+    },
+  });
 
   if (isLoading) {
     return null;
@@ -17,7 +25,8 @@ export function App() {
     return <div className="text-red-500 p-4">Error: {error.message}</div>;
   }
 
-  const { todos } = data;
+  const sortedTodos = [...data.todos].sort((a, b) => a.createdAt - b.createdAt);
+
   return (
     <div className="p-8 grid-cols-2 items-start gap-2 grid">
       <Welcome />
@@ -28,16 +37,14 @@ export function App() {
         </div>
         <div className="border rounded border-neutral-300">
           <TodoForm />
-          <TodoList todos={todos} />
-          <ActionBar todos={todos} />
+          <TodoList todos={sortedTodos} />
+          <ActionBar todos={sortedTodos} />
         </div>
       </div>
     </div>
   );
 }
 
-// Write Data
-// ---------
 function addTodo(text: string) {
   db.transact(
     db.tx.todos[id()].update({
@@ -48,31 +55,63 @@ function addTodo(text: string) {
   );
 }
 
-function deleteTodo(todo: Todo) {
+function addSubtodo(todoId: string, text: string) {
+  const subtodoId = id();
+  db.transact(
+    db.tx.subtodos[subtodoId]
+      .update({
+        text,
+        done: false,
+        createdAt: Date.now(),
+      })
+      .link({ todo: todoId }),
+  );
+}
+
+function deleteTodo(todo: RootTodo) {
   db.transact(db.tx.todos[todo.id].delete());
 }
 
-function toggleDone(todo: Todo) {
+function deleteSubtodo(subtodo: Subtodo) {
+  db.transact(db.tx.subtodos[subtodo.id].delete());
+}
+
+function toggleTodo(todo: RootTodo) {
   db.transact(db.tx.todos[todo.id].update({ done: !todo.done }));
 }
 
-function deleteCompleted(todos: Todo[]) {
-  const completed = todos.filter((todo) => todo.done);
-  if (completed.length === 0) return;
-  const txs = completed.map((todo) => db.tx.todos[todo.id].delete());
-  db.transact(txs);
+function toggleSubtodo(subtodo: Subtodo) {
+  db.transact(db.tx.subtodos[subtodo.id].update({ done: !subtodo.done }));
+}
+
+function deleteCompleted(todos: RootTodo[]) {
+  const todoTxs = todos
+    .filter((todo) => todo.done)
+    .map((todo) => db.tx.todos[todo.id].delete());
+
+  const subtodoTxs = todos
+    .filter((todo) => !todo.done)
+    .flatMap((todo) =>
+      todo.subtodos
+        .filter((subtodo) => subtodo.done)
+        .map((subtodo) => db.tx.subtodos[subtodo.id].delete()),
+    );
+
+  if (todoTxs.length + subtodoTxs.length === 0) return;
+  db.transact([...todoTxs, ...subtodoTxs]);
 }
 
 function TodoForm() {
   const [text, setText] = useState("");
+
   return (
     <div className="flex items-center h-10 border-neutral-300">
       <form
         className="flex-1 h-full"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!text) return;
-          addTodo(text);
+          if (!text.trim()) return;
+          addTodo(text.trim());
           setText("");
         }}
       >
@@ -90,44 +129,114 @@ function TodoForm() {
   );
 }
 
-function TodoList({ todos }: { todos: Todo[] }) {
+function TodoList({ todos }: { todos: RootTodo[] }) {
   return (
     <div className="divide-y divide-neutral-300">
-      {todos.map((todo) => (
-        <div key={todo.id} className="flex items-center h-10">
-          <div className="h-full px-2 flex items-center justify-center">
-            <div className="w-5 h-5 flex items-center justify-center">
-              <input
-                type="checkbox"
-                className="cursor-pointer"
-                checked={todo.done}
-                onChange={() => toggleDone(todo)}
-              />
+      {todos.map((todo) => {
+        const subtodos = [...todo.subtodos].sort(
+          (a, b) => a.createdAt - b.createdAt,
+        );
+
+        return (
+          <div key={todo.id} className="py-1">
+            <div className="flex items-center h-10">
+              <div className="h-full px-2 flex items-center justify-center">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <input
+                    type="checkbox"
+                    className="cursor-pointer"
+                    checked={todo.done}
+                    onChange={() => toggleTodo(todo)}
+                  />
+                </div>
+              </div>
+              <div className="flex-1 px-2 overflow-hidden flex items-center">
+                {todo.done ? (
+                  <span className="line-through">{todo.text}</span>
+                ) : (
+                  <span>{todo.text}</span>
+                )}
+              </div>
+              <button
+                className="h-full px-2 flex items-center justify-center text-neutral-300 hover:text-neutral-500"
+                onClick={() => deleteTodo(todo)}
+              >
+                X
+              </button>
             </div>
-          </div>
-          <div className="flex-1 px-2 overflow-hidden flex items-center">
-            {todo.done ? (
-              <span className="line-through">{todo.text}</span>
-            ) : (
-              <span>{todo.text}</span>
+
+            <SubtodoForm todoId={todo.id} />
+
+            {subtodos.length > 0 && (
+              <div className="pl-8 pr-2 pb-1">
+                {subtodos.map((subtodo) => (
+                  <div key={subtodo.id} className="flex items-center h-8">
+                    <div className="w-5 h-5 flex items-center justify-center">
+                      <input
+                        type="checkbox"
+                        className="cursor-pointer"
+                        checked={subtodo.done}
+                        onChange={() => toggleSubtodo(subtodo)}
+                      />
+                    </div>
+                    <div className="flex-1 px-2 overflow-hidden flex items-center text-sm">
+                      {subtodo.done ? (
+                        <span className="line-through">{subtodo.text}</span>
+                      ) : (
+                        <span>{subtodo.text}</span>
+                      )}
+                    </div>
+                    <button
+                      className="h-full px-2 flex items-center justify-center text-neutral-300 hover:text-neutral-500"
+                      onClick={() => deleteSubtodo(subtodo)}
+                    >
+                      X
+                    </button>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
-          <button
-            className="h-full px-2 flex items-center justify-center text-neutral-300 hover:text-neutral-500"
-            onClick={() => deleteTodo(todo)}
-          >
-            X
-          </button>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-function ActionBar({ todos }: { todos: Todo[] }) {
+function SubtodoForm({ todoId }: { todoId: string }) {
+  const [text, setText] = useState("");
+
+  return (
+    <form
+      className="pl-8 pr-2 pb-1"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!text.trim()) return;
+        addSubtodo(todoId, text.trim());
+        setText("");
+      }}
+    >
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        className="w-full h-8 text-sm placeholder-neutral-300 px-2 outline-none bg-neutral-50 border border-neutral-200 rounded"
+        placeholder="Add sub todo"
+        type="text"
+        name="subtodo"
+      />
+    </form>
+  );
+}
+
+function ActionBar({ todos }: { todos: RootTodo[] }) {
+  const remainingTopLevel = todos.filter((todo) => !todo.done).length;
+  const remainingSubtodos = todos
+    .flatMap((todo) => todo.subtodos)
+    .filter((subtodo) => !subtodo.done).length;
+
   return (
     <div className="flex justify-between items-center h-10 px-2 text-xs border-t border-neutral-300">
-      <div>Remaining todos: {todos.filter((todo) => !todo.done).length}</div>
+      <div>Remaining todos: {remainingTopLevel + remainingSubtodos}</div>
       <button
         className=" text-neutral-300 hover:text-neutral-500"
         onClick={() => deleteCompleted(todos)}

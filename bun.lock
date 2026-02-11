@@ -5,7 +5,7 @@
     "": {
       "name": "warning",
       "dependencies": {
-        "@instantdb/react": "0.22.127-experimental.drewh-disable-warnings.21875501822.1",
+        "@instantdb/react": "0.22.132-experimental.drewh-disable-warnings.21923145516.1",
         "bun-plugin-tailwind": "^0.1.2",
         "react": "^19",
         "react-dom": "^19",
@@ -19,13 +19,13 @@
     },
   },
   "packages": {
-    "@instantdb/core": ["@instantdb/core@0.22.127-experimental.drewh-disable-warnings.21875501822.1", "", { "dependencies": { "@instantdb/version": "0.22.127-experimental.drewh-disable-warnings.21875501822.1", "mutative": "^1.0.10", "uuid": "^11.1.0" } }, "sha512-mpTLYUcAfflAJFXiFfKEBY3BVWthcpBZWBKkpIO+SUjbIMhK/BNRengq9yr3ysHNlwWwmxsbcle3hWeW6QHtCg=="],
+    "@instantdb/core": ["@instantdb/core@0.22.132-experimental.drewh-disable-warnings.21923145516.1", "", { "dependencies": { "@instantdb/version": "0.22.132-experimental.drewh-disable-warnings.21923145516.1", "mutative": "^1.0.10", "uuid": "^11.1.0" } }, "sha512-+kxrjRj+4OHzUyswilBOV/qUCl0EOx+Z38Li7sjhYICYVq4n+V6AjX6arh8rqBMZau9fw1lNvu1C0883c6fBFQ=="],
 
-    "@instantdb/react": ["@instantdb/react@0.22.127-experimental.drewh-disable-warnings.21875501822.1", "", { "dependencies": { "@instantdb/core": "0.22.127-experimental.drewh-disable-warnings.21875501822.1", "@instantdb/react-common": "0.22.127-experimental.drewh-disable-warnings.21875501822.1", "@instantdb/version": "0.22.127-experimental.drewh-disable-warnings.21875501822.1", "eventsource": "^4.0.0" }, "peerDependencies": { "react": ">=16" } }, "sha512-NVmQZHKeRoPb8WcBKvgVxo60h8E3xxsgzur9/mI02JyK+4iAzIeE8IksGTrtTEVBoZi7JcP125fCA06qWh0jOA=="],
+    "@instantdb/react": ["@instantdb/react@0.22.132-experimental.drewh-disable-warnings.21923145516.1", "", { "dependencies": { "@instantdb/core": "0.22.132-experimental.drewh-disable-warnings.21923145516.1", "@instantdb/react-common": "0.22.132-experimental.drewh-disable-warnings.21923145516.1", "@instantdb/version": "0.22.132-experimental.drewh-disable-warnings.21923145516.1", "eventsource": "^4.0.0" }, "peerDependencies": { "react": ">=16" } }, "sha512-y86mRtgrX6C3mpuJk01HDxTIpS+PB7UatHYnhJFwCNBElduF4X/6H3Sn+T7gEO8xRlOk/YrYdzj8h8eX7ztr0g=="],
 
-    "@instantdb/react-common": ["@instantdb/react-common@0.22.127-experimental.drewh-disable-warnings.21875501822.1", "", { "dependencies": { "@instantdb/core": "0.22.127-experimental.drewh-disable-warnings.21875501822.1", "@instantdb/version": "0.22.127-experimental.drewh-disable-warnings.21875501822.1" }, "peerDependencies": { "react": ">=16" } }, "sha512-4PjbQzFFX1m56XKgYRzDHUhPtIGAs6jvemr6JbUUp1zlBeA3h/MmN6GbgUDVZ/q8mwUXbhQz3nihrdMNnkomKg=="],
+    "@instantdb/react-common": ["@instantdb/react-common@0.22.132-experimental.drewh-disable-warnings.21923145516.1", "", { "dependencies": { "@instantdb/core": "0.22.132-experimental.drewh-disable-warnings.21923145516.1", "@instantdb/version": "0.22.132-experimental.drewh-disable-warnings.21923145516.1" }, "peerDependencies": { "react": ">=16" } }, "sha512-I5eKQE31idh48SkLCeogc2HfVwX/9sn8teXRf8fvlC5n/Io/FbEARQep7p8HkXkOwNe0QnSB7DdzdEjCCTS5yw=="],
 
-    "@instantdb/version": ["@instantdb/version@0.22.127-experimental.drewh-disable-warnings.21875501822.1", "", {}, "sha512-ROHUeJ04R0oPaR51Fe4D3AuhMn0kNj9/cVVPwVfzwZzkAnHNmxaY1azsW4OCs1DEZhWKeyiloo6z7RFMOGepog=="],
+    "@instantdb/version": ["@instantdb/version@0.22.132-experimental.drewh-disable-warnings.21923145516.1", "", {}, "sha512-gmTsLU/XdUcC7DNiWcKxlNo55es1SDXYJ1pMt/oTlQ4rynkce818p8POrcOqow82shrmhayEF0lREg6xHfXfGw=="],
 
     "@oven/bun-darwin-aarch64": ["@oven/bun-darwin-aarch64@1.3.9", "", { "os": "darwin", "cpu": "arm64" }, "sha512-df7smckMWSUfaT5mzwN9Lfpd3ZGkOqo+vmQ8VV2a32gl14v6uZ/qeeo+1RlANXn8M0uzXPWWCkrKZIWSZUR0qw=="],
 

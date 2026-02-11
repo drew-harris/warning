@@ -8,7 +8,7 @@
     "start": "NODE_ENV=production bun src/index.ts"
   },
   "dependencies": {
-    "@instantdb/react": "0.22.127-experimental.drewh-disable-warnings.21875501822.1",
+    "@instantdb/react": "0.22.132-experimental.drewh-disable-warnings.21923145516.1",
     "bun-plugin-tailwind": "^0.1.2",
     "react": "^19",
     "react-dom": "^19",
